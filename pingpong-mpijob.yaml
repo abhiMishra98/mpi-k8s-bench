@@ -1,0 +1,35 @@
+apiVersion: kubeflow.org/v2beta1
+kind: MPIJob
+metadata:
+  name: pingpong-job
+spec:
+  slotsPerWorker: 1
+  runPolicy:
+    cleanPodPolicy: Running
+  mpiReplicaSpecs:
+    Launcher:
+      replicas: 1
+      template:
+        spec:
+          containers:
+          - image: lucimintu/mpi-pingpong:1.0   
+            name: mpi-launcher
+            command:
+            - mpirun
+            args:
+            - --allow-run-as-root
+            - -n
+            - "2"
+            - pingpong
+    Worker:
+      replicas: 2
+      template:
+        spec:
+          containers:
+          - image: lucimintu/mpi-pingpong:1.0
+            name: mpi-worker
+            resources:
+              requests:
+                cpu: "1"
+              limits:
+                cpu: "1"
